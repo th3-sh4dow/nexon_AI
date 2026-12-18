@@ -1,0 +1,38 @@
+# Render Blueprint — Hermes Agent on the FREE tier (512MB / 0.1 CPU)
+# Deploy: Render Dashboard -> New -> Blueprint -> connect this repo.
+# Or: New -> Web Service -> Docker, point at this repo. Plan must stay "free".
+services:
+  - type: web
+    name: hermes-agent-bicky
+    runtime: docker
+    plan: free
+    region: singapore        # closest free region to India
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      # --- LLM provider (pick one; gemini = free AI Studio key) ---
+      - key: LLM_PROVIDER
+        value: gemini        # gemini | openrouter | custom
+      - key: GEMINI_API_KEY
+        sync: false          # Bicky: paste free key from aistudio.google.com
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash-lite
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: CUSTOM_BASE_URL   # e.g. Colab tunnel https://.../v1 (temporary)
+        sync: false
+      - key: CUSTOM_API_KEY
+        sync: false
+      - key: CUSTOM_MODEL
+        sync: false
+      # --- Messaging (optional but recommended: Telegram) ---
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false          # Bicky: create bot via @BotFather
+      # --- Hermes API server key (protects /v1 if enabled) ---
+      - key: API_SERVER_KEY
+        generateValue: true
+      # --- Google Drive persistence (rclone token JSON) ---
+      - key: RCLONE_DRIVE_TOKEN
+        sync: false          # one-time: `rclone authorize drive` (see README)
+      - key: SYNC_INTERVAL
+        value: "300"
